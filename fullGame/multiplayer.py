@@ -110,6 +110,7 @@ class GameWindow:
         on_end_match: Callable[[], None],
         on_save_results: Callable[[], None],
         on_play_again: Callable[[], None],
+        on_close: Callable[[], None],
     ) -> None:
         self.tk = tk
         self.local_player_id = local_player_id
@@ -119,6 +120,7 @@ class GameWindow:
         self.on_end_match = on_end_match
         self.on_save_results = on_save_results
         self.on_play_again = on_play_again
+        self.on_close = on_close
         self.results_shown = False
         self.players: list[dict[str, Any]] = []
         self.game_state: list[dict[str, Any]] = []
@@ -226,7 +228,7 @@ class GameWindow:
 
         self.frontend_window = tk.Toplevel(parent)
         self.frontend_window.protocol(
-            "WM_DELETE_WINDOW", self.frontend_window.withdraw
+            "WM_DELETE_WINDOW", self._confirm_close
         )
         self.frontend = TotalConquestGame(
             self.frontend_window,
@@ -235,6 +237,14 @@ class GameWindow:
         )
         self.window.withdraw()
         self.update_match(match)
+
+    def _confirm_close(self) -> None:
+        if messagebox.askyesno(
+            "Leave game",
+            "Are you sure you want to leave?",
+            parent=self.frontend_window,
+        ):
+            self.on_close()
 
     def _on_frontend_action(self, action: dict[str, Any]) -> None:
         if self.results_shown:
@@ -2047,6 +2057,7 @@ class LanChatApp:
                     self.finish_match,
                     self.save_results,
                     self.play_again,
+                    self.close,
                 )
             else:
                 self.game_window.update_match(packet)
