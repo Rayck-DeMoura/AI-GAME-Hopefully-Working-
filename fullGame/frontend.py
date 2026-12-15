@@ -1125,6 +1125,16 @@ class TotalConquestGame:
 def main() -> None:
     root = tk.Tk()
     TotalConquestGame(root)
+
+    def confirm_close() -> None:
+        if messagebox.askyesno(
+            "Leave game",
+            "Are you sure you want to leave?",
+            parent=root,
+        ):
+            root.destroy()
+
+    root.protocol("WM_DELETE_WINDOW", confirm_close)
     root.mainloop()
 
 
