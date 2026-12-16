@@ -829,7 +829,7 @@ class ChatServer:
                                 peer.send(
                                     {
                                         "type": "error",
-                                        "text": "A match needs at least two connected players.",
+                                        "text": "A match needs at least one connected player.",
                                     }
                                 )
                         elif packet.get("type") == "end_turn":
@@ -881,7 +881,7 @@ class ChatServer:
                     players = sorted(
                         self.clients.values(), key=lambda client: client.player_id
                     )
-            if len(players) < 2:
+            if not players:
                 return False
             self.turn_cycle = TurnCycle(
                 [(player.player_id, player.name) for player in players],
@@ -1662,6 +1662,10 @@ class LanChatApp:
             actions, text="Join room", command=self.start_join
         )
         self.join_button.pack(side="left", padx=(8, 0))
+        self.help_button = tk.Button(
+            actions, text="How to Play", command=self.show_help
+        )
+        self.help_button.pack(side="right")
         self.cancel_button = tk.Button(
             actions, text="Cancel Hosting", command=self.cancel_hosting
         )
@@ -1694,6 +1698,30 @@ class LanChatApp:
         self.send_button.pack(side="left", padx=(8, 0))
 
         root.after(100, self.process_events)
+
+    def show_help(self) -> None:
+        messagebox.showinfo(
+            "How to Play",
+            "Goal\n"
+            "Defeat your opponents by reducing their troop strength to zero. "
+            "The match ends when only one active player remains.\n\n"
+            "Turns\n"
+            "Players take turns in join order. You have two minutes per turn, "
+            "and only the active player can act. End your turn to pass play. "
+            "Completing a turn earns 50 gold; running out of time costs 10 troops.\n\n"
+            "Actions\n"
+            "Move: Select Move, then click an adjacent square (diagonals count). "
+            "You can move once per turn.\n"
+            "Attack: Select Attack, then click an adjacent opponent. You can "
+            "attack once per turn.\n"
+            "Recruit: Spend the listed gold cost to add troop strength.\n"
+            "Shop: Spend gold on items that improve your combat bonus.\n"
+            "Alliance: Propose a five-minute truce to an opponent. They must "
+            "accept; players under a truce cannot attack each other.\n"
+            "Forfeit: Leave the match.\n\n"
+            "You start with 100 troops and 500 gold.",
+            parent=self.root,
+        )
 
     def _begin(self) -> bool:
         try:
